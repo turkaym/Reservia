@@ -59,7 +59,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 
 ## Task Checklist
 
-- [ ] **FND-001 — Bootstrap the executable foundation**
+- [x] **FND-001 — Bootstrap the executable foundation**
   - Initialize Git with `main` and create a feature branch.
   - Create a Java/Spring Boot Maven application with PostgreSQL, Flyway, validation, security, Actuator, and test dependencies.
   - Add containerized local PostgreSQL configuration, CI, baseline configuration, and architecture-focused README.
@@ -68,14 +68,16 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Trigger evidence: the work creates multiple non-trivial build, runtime, CI, documentation, and test files.
   - Checks: Maven test suite; Maven package; Docker Compose configuration validation when Docker is available.
   - Rollback boundary: remove the bootstrap files and initial Git work-unit commit without affecting domain behavior.
-  - Evidence: implementation complete; work-unit commit pending. RED: `mvn test` failed because `BookingPlatformApplication` did not exist. GREEN: `mvnw.cmd test` passed with 1 test. Package build passed. Docker Compose configuration validation passed.
+  - Evidence: committed as `3d71749`. RED: `mvn test` failed because `BookingPlatformApplication` did not exist. GREEN: `mvnw.cmd test` passed with 1 test. Package build passed. Docker Compose configuration validation passed. Native high-risk review `review-ea323dac600037cb` was approved and acknowledged; five warnings remain informational follow-up work.
 
 - [ ] **TEN-001 — Establish tenant ownership and isolation primitives**
   - Model tenants and memberships with explicit tenant-scoped repository contracts.
   - Add migrations and integration tests proving cross-tenant access is rejected.
   - Route: delegated direct.
   - Trigger evidence: coordinated domain, persistence, security, migration, and test changes.
-  - Evidence: pending.
+  - Checks: Maven test suite; Maven package; PostgreSQL Testcontainers isolation scenario.
+  - Rollback boundary: remove the tenant capability package, `V1__create_tenant_ownership.sql`, and its focused integration test without affecting foundation behavior.
+  - Evidence: implementation and verification complete; work-unit commit and native review pending. RED: `mvnw.cmd test` failed at test compilation because `TenantMembershipService` and `TenantRole` did not exist. GREEN: `mvnw.cmd test` passed with 2 tests, including a PostgreSQL Testcontainers scenario proving an owning tenant can read its membership while two cross-tenant lookups return empty. Package build passed.
 
 - [ ] **CAT-001 — Configure services and bookable resources**
   - Add tenant-scoped service and resource management with validation and authorization.
@@ -117,8 +119,9 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 
 - Product model selected: generic multitenant SaaS.
 - Delivery strategy selected: stacked PRs to `main`.
-- FND-001 implementation and functional checks completed; work-unit commit pending.
-- Current task: FND-001 closure.
+- FND-001 completed in work-unit commit `3d71749`; native review approved and acknowledged.
+- TEN-001 implementation and functional checks completed; work-unit commit and native review pending.
+- Current task: TEN-001 closure.
 
 ## Verification Evidence
 
@@ -127,9 +130,13 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - Parent spot check: `mvnw.cmd test` completed with `BUILD SUCCESS`; 1 test, 0 failures, 0 errors, 0 skipped.
 - Packaging: `mvnw.cmd package` completed with `BUILD SUCCESS` and produced the executable JAR.
 - Local infrastructure: `docker compose config --quiet` exited with code 0.
-- Limitation: the PostgreSQL container was not started; database behavior remains for TEN-001.
+- FND-001 limitation resolved by TEN-001: PostgreSQL persistence now runs through Testcontainers.
 - Limitation: the current context test excludes database auto-configuration for deterministic foundation verification.
+- TEN-001 RED: `mvnw.cmd test` failed at test compilation with 4 missing-symbol errors for the not-yet-implemented tenant capability.
+- TEN-001 GREEN: `mvnw.cmd test` completed with `BUILD SUCCESS`; 2 tests, 0 failures, 0 errors, 0 skipped.
+- TEN-001 persistence: Flyway applied migration V1 to PostgreSQL 17.12 before Hibernate validation; the isolation scenario passed against the migrated schema.
+- TEN-001 packaging: `mvnw.cmd package` completed with `BUILD SUCCESS`, reran 2 passing tests, and produced the executable JAR.
 
 ## Next Step
 
-Create the FND-001 work-unit commit, record its identity and review disposition, then begin TEN-001.
+Create the TEN-001 work-unit commit, record its identity, and submit the commit boundary for native review.
