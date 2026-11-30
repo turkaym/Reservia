@@ -35,6 +35,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - Treat tenant isolation as a security boundary, not a UI filter.
 - Start as a modular monolith; extract services only when evidence justifies it.
 - Keep tests and documentation in the same work unit as the behavior they prove.
+- Model service-resource eligibility as many-to-many within one tenant; booking-time assignment belongs to later availability and booking slices.
 - Delivery strategy: `ask-on-risk`, resolved to chained delivery.
 - Chain strategy: `stacked-to-main`.
 - Technical artifacts are written in English.
@@ -70,21 +71,24 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Rollback boundary: remove the bootstrap files and initial Git work-unit commit without affecting domain behavior.
   - Evidence: committed as `3d71749`. RED: `mvn test` failed because `BookingPlatformApplication` did not exist. GREEN: `mvnw.cmd test` passed with 1 test. Package build passed. Docker Compose configuration validation passed. Native high-risk review `review-ea323dac600037cb` was approved and acknowledged; five warnings remain informational follow-up work.
 
-- [ ] **TEN-001 — Establish tenant ownership and isolation primitives**
+- [x] **TEN-001 — Establish tenant ownership and isolation primitives**
   - Model tenants and memberships with explicit tenant-scoped repository contracts.
   - Add migrations and integration tests proving cross-tenant access is rejected.
   - Route: delegated direct.
   - Trigger evidence: coordinated domain, persistence, security, migration, and test changes.
   - Checks: Maven test suite; Maven package; PostgreSQL Testcontainers isolation scenario.
   - Rollback boundary: remove the tenant capability package, `V1__create_tenant_ownership.sql`, and its focused integration test without affecting foundation behavior.
-  - Evidence: implementation and verification complete; work-unit commit and native review pending. RED: `mvnw.cmd test` failed at test compilation because `TenantMembershipService` and `TenantRole` did not exist. GREEN: `mvnw.cmd test` passed with 2 tests, including a PostgreSQL Testcontainers scenario proving an owning tenant can read its membership while two cross-tenant lookups return empty. Package build passed.
+  - Evidence: committed as `d2dc82a`. RED: `mvnw.cmd test` failed at test compilation because `TenantMembershipService` and `TenantRole` did not exist. GREEN: `mvnw.cmd test` passed with 2 tests, including a PostgreSQL Testcontainers scenario proving an owning tenant can read its membership while two cross-tenant lookups return empty. Package build passed. Parent spot check passed. Native assessment: medium risk, `under_budget`; review remains pending for the accumulated slice from `3d71749`.
 
 - [ ] **CAT-001 — Configure services and bookable resources**
-  - Add tenant-scoped service and resource management with validation and authorization.
-  - Cover externally visible API behavior with integration tests.
+  - Add tenant-scoped service and resource management with validated many-to-many eligibility.
+  - Prove tenant isolation and reject cross-tenant eligibility through PostgreSQL integration tests.
+  - Keep REST exposure behind the future authenticated security boundary rather than introducing temporary authentication.
   - Route: delegated direct.
   - Trigger evidence: coordinated API, application, domain, persistence, and test changes.
-  - Evidence: pending.
+  - Checks: Maven test suite; Maven package; PostgreSQL Testcontainers tenant-isolation and cross-tenant eligibility scenarios.
+  - Rollback boundary: remove the catalog capability package, `V2__create_service_catalog.sql`, and its focused integration test without affecting tenant ownership behavior.
+  - Evidence: implementation and verification complete; work-unit commit and parent review pending. RED: `mvnw.cmd test` failed at test compilation with 2 missing-symbol errors for `CatalogService`. GREEN: `mvnw.cmd test` passed with 5 tests, including 3 PostgreSQL catalog scenarios proving tenant-scoped lookup, multiple eligible resources, and deterministic cross-tenant rejection at both application and database boundaries without an eligibility row. Package build passed.
 
 - [ ] **AVL-001 — Define reusable availability rules**
   - Represent recurring availability and exceptions without industry-specific assumptions.
@@ -120,8 +124,9 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - Product model selected: generic multitenant SaaS.
 - Delivery strategy selected: stacked PRs to `main`.
 - FND-001 completed in work-unit commit `3d71749`; native review approved and acknowledged.
-- TEN-001 implementation and functional checks completed; work-unit commit and native review pending.
-- Current task: TEN-001 closure.
+- TEN-001 completed in work-unit commit `d2dc82a`; native assessment recorded as medium risk and under budget.
+- CAT-001 implementation and functional checks completed; work-unit commit and parent review pending.
+- Current task: CAT-001 closure.
 
 ## Verification Evidence
 
@@ -136,7 +141,11 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - TEN-001 GREEN: `mvnw.cmd test` completed with `BUILD SUCCESS`; 2 tests, 0 failures, 0 errors, 0 skipped.
 - TEN-001 persistence: Flyway applied migration V1 to PostgreSQL 17.12 before Hibernate validation; the isolation scenario passed against the migrated schema.
 - TEN-001 packaging: `mvnw.cmd package` completed with `BUILD SUCCESS`, reran 2 passing tests, and produced the executable JAR.
+- CAT-001 RED: `mvnw.cmd test` failed at test compilation with 2 missing-symbol errors for the not-yet-implemented `CatalogService`.
+- CAT-001 GREEN: `mvnw.cmd test` completed with `BUILD SUCCESS`; 5 tests, 0 failures, 0 errors, 0 skipped.
+- CAT-001 persistence: Flyway applied migrations V1 and V2 to PostgreSQL 17.12; composite tenant-scoped foreign keys rejected a direct cross-tenant eligibility insert.
+- CAT-001 packaging: `mvnw.cmd package` completed with `BUILD SUCCESS`, reran 5 passing tests, and produced the executable JAR.
 
 ## Next Step
 
-Create the TEN-001 work-unit commit, record its identity, and submit the commit boundary for native review.
+Create the CAT-001 work-unit commit, record its identity, and submit the commit boundary for parent review.
