@@ -80,7 +80,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Rollback boundary: remove the tenant capability package, `V1__create_tenant_ownership.sql`, and its focused integration test without affecting foundation behavior.
   - Evidence: committed as `d2dc82a`. RED: `mvnw.cmd test` failed at test compilation because `TenantMembershipService` and `TenantRole` did not exist. GREEN: `mvnw.cmd test` passed with 2 tests, including a PostgreSQL Testcontainers scenario proving an owning tenant can read its membership while two cross-tenant lookups return empty. Package build passed. Parent spot check passed. Native assessment: medium risk, `under_budget`; review remains pending for the accumulated slice from `3d71749`.
 
-- [ ] **CAT-001 — Configure services and bookable resources**
+- [x] **CAT-001 — Configure services and bookable resources**
   - Add tenant-scoped service and resource management with validated many-to-many eligibility.
   - Prove tenant isolation and reject cross-tenant eligibility through PostgreSQL integration tests.
   - Keep REST exposure behind the future authenticated security boundary rather than introducing temporary authentication.
@@ -88,14 +88,16 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Trigger evidence: coordinated API, application, domain, persistence, and test changes.
   - Checks: Maven test suite; Maven package; PostgreSQL Testcontainers tenant-isolation and cross-tenant eligibility scenarios.
   - Rollback boundary: remove the catalog capability package, `V2__create_service_catalog.sql`, and its focused integration test without affecting tenant ownership behavior.
-  - Evidence: implementation and verification complete; work-unit commit and parent review pending. RED: `mvnw.cmd test` failed at test compilation with 2 missing-symbol errors for `CatalogService`. GREEN: `mvnw.cmd test` passed with 5 tests, including 3 PostgreSQL catalog scenarios proving tenant-scoped lookup, multiple eligible resources, and deterministic cross-tenant rejection at both application and database boundaries without an eligibility row. Package build passed.
+  - Evidence: committed as `46f600b`. RED: `mvnw.cmd test` failed at test compilation with 2 missing-symbol errors for `CatalogService`. GREEN: `mvnw.cmd test` passed with 5 tests, including 3 PostgreSQL catalog scenarios proving tenant-scoped lookup, multiple eligible resources, and deterministic cross-tenant rejection at both application and database boundaries without an eligibility row. Package build and parent spot check passed. Native medium-risk review `review-d31b9d2324b2bb13` was approved and acknowledged; name-length validation and stable eligible-resource ordering remain informational follow-ups.
 
 - [ ] **AVL-001 — Define reusable availability rules**
   - Represent recurring availability and exceptions without industry-specific assumptions.
   - Test time-zone and boundary behavior deterministically.
   - Route: delegated direct.
   - Trigger evidence: non-trivial temporal domain behavior across multiple files.
-  - Evidence: pending.
+  - Checks: Maven test suite; Maven package; focused pure recurrence, half-open boundary, exception, adjacency, and DST tests; PostgreSQL Testcontainers persistence and tenant-isolation scenarios.
+  - Rollback boundary: remove the availability capability package, `V3__create_availability_rules.sql`, and its focused tests without affecting catalog behavior.
+  - Evidence: implementation and verification complete; work-unit commit and parent review pending. RED: `mvnw.cmd test` failed at test compilation with 30 missing-symbol errors for `AvailabilityService`, its value types, and `AvailabilityCalculator`. GREEN: `mvnw.cmd test` passed with 13 tests, including 6 pure temporal tests and 2 PostgreSQL availability scenarios; Flyway applied V1-V3 against PostgreSQL 17.12. Package build passed.
 
 - [ ] **BKG-001 — Reserve capacity safely under concurrency**
   - Create bookings transactionally and prevent overbooking under simultaneous requests.
@@ -125,8 +127,9 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - Delivery strategy selected: stacked PRs to `main`.
 - FND-001 completed in work-unit commit `3d71749`; native review approved and acknowledged.
 - TEN-001 completed in work-unit commit `d2dc82a`; native assessment recorded as medium risk and under budget.
-- CAT-001 implementation and functional checks completed; work-unit commit and parent review pending.
-- Current task: CAT-001 closure.
+- CAT-001 completed in work-unit commit `46f600b`; native review approved and acknowledged.
+- AVL-001 implementation and functional checks completed; work-unit commit and parent review pending.
+- Current task: AVL-001 closure.
 
 ## Verification Evidence
 
@@ -145,7 +148,12 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - CAT-001 GREEN: `mvnw.cmd test` completed with `BUILD SUCCESS`; 5 tests, 0 failures, 0 errors, 0 skipped.
 - CAT-001 persistence: Flyway applied migrations V1 and V2 to PostgreSQL 17.12; composite tenant-scoped foreign keys rejected a direct cross-tenant eligibility insert.
 - CAT-001 packaging: `mvnw.cmd package` completed with `BUILD SUCCESS`, reran 5 passing tests, and produced the executable JAR.
+- AVL-001 RED: `mvnw.cmd test` failed at test compilation with 30 missing-symbol errors for the not-yet-implemented availability capability.
+- AVL-001 GREEN: `mvnw.cmd test` completed with `BUILD SUCCESS`; 13 tests, 0 failures, 0 errors, 0 skipped.
+- AVL-001 temporal coverage: 6 pure tests prove weekly recurrence, half-open clipping, closed and overriding exceptions, adjacent-window acceptance with overlap rejection, and explicit DST gap/overlap resolution.
+- AVL-001 persistence: Flyway applied migrations V1-V3 to PostgreSQL 17.12; 2 Testcontainers scenarios proved schedule and exception persistence plus cross-tenant query and mutation isolation without data changes.
+- AVL-001 packaging: `mvnw.cmd package` completed with `BUILD SUCCESS`, reran 13 passing tests, and produced the executable JAR.
 
 ## Next Step
 
-Create the CAT-001 work-unit commit, record its identity, and submit the commit boundary for parent review.
+Create the AVL-001 work-unit commit, record its identity, and submit the commit boundary for parent review.
