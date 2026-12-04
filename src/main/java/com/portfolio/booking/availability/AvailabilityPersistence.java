@@ -132,6 +132,7 @@ interface AvailabilityScheduleRepository extends Repository<AvailabilitySchedule
 interface WeeklyAvailabilityWindowRepository extends Repository<WeeklyAvailabilityWindow, UUID> {
     List<WeeklyAvailabilityWindow> saveAll(Iterable<WeeklyAvailabilityWindow> windows);
     void deleteByTenantIdAndResourceId(UUID tenantId, UUID resourceId);
+    void flush();
     List<WeeklyAvailabilityWindow> findByTenantIdAndResourceIdOrderByDayOfWeekAscStartTimeAsc(
             UUID tenantId, UUID resourceId);
 }
@@ -139,6 +140,7 @@ interface WeeklyAvailabilityWindowRepository extends Repository<WeeklyAvailabili
 interface AvailabilityDateExceptionRepository extends Repository<AvailabilityDateException, UUID> {
     AvailabilityDateException save(AvailabilityDateException exception);
     void delete(AvailabilityDateException exception);
+    void flush();
     Optional<AvailabilityDateException> findByTenantIdAndResourceIdAndExceptionDate(
             UUID tenantId, UUID resourceId, LocalDate date);
     List<AvailabilityDateException> findByTenantIdAndResourceIdOrderByExceptionDateAsc(

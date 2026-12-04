@@ -47,6 +47,7 @@ public class AvailabilityService {
                         UUID.randomUUID(), tenantId, resourceId, zoneId));
         schedules.save(schedule);
         weeklyWindows.deleteByTenantIdAndResourceId(tenantId, resourceId);
+        weeklyWindows.flush();
         weeklyWindows.saveAll(validated.stream()
                 .map(window -> new WeeklyAvailabilityWindow(
                         UUID.randomUUID(), tenantId, resourceId, window))
@@ -66,6 +67,7 @@ public class AvailabilityService {
                 .ifPresent(existing -> {
                     exceptionWindows.deleteByExceptionId(existing.id());
                     exceptions.delete(existing);
+                    exceptions.flush();
                 });
         AvailabilityDateException saved = exceptions.save(new AvailabilityDateException(
                 UUID.randomUUID(), tenantId, resourceId, exception.date()));

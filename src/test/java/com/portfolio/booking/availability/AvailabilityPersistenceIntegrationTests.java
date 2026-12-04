@@ -85,6 +85,61 @@ class AvailabilityPersistenceIntegrationTests {
     }
 
     @Test
+    void reconfiguringScheduleCanReuseExistingDayAndStartTime() {
+        UUID tenantId = memberships.createTenant("Schedule replacement");
+        UUID resourceId = catalog.createBookableResource(tenantId, "Room 2");
+        availability.configureSchedule(
+                tenantId,
+                resourceId,
+                ZoneId.of("UTC"),
+                List.of(new WeeklyWindow(
+                        DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(12, 0))));
+
+        availability.configureSchedule(
+                tenantId,
+                resourceId,
+                ZoneId.of("UTC"),
+                List.of(new WeeklyWindow(
+                        DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(17, 0))));
+
+        assertThat(jdbc.queryForObject(
+                        "select end_time from weekly_availability_windows "
+                                + "where tenant_id = ? and resource_id = ?",
+                        LocalTime.class,
+                        tenantId,
+                        resourceId))
+                .isEqualTo(LocalTime.of(17, 0));
+    }
+
+    @Test
+    void replacingExceptionCanReuseExistingDate() {
+        UUID tenantId = memberships.createTenant("Exception replacement");
+        UUID resourceId = catalog.createBookableResource(tenantId, "Room 3");
+        LocalDate date = LocalDate.of(2026, 12, 7);
+        availability.configureSchedule(tenantId, resourceId, ZoneId.of("UTC"), List.of());
+        availability.replaceDateException(
+                tenantId,
+                resourceId,
+                new DateException(
+                        date, List.of(new LocalWindow(LocalTime.of(9, 0), LocalTime.NOON))));
+
+        availability.replaceDateException(
+                tenantId,
+                resourceId,
+                new DateException(
+                        date, List.of(new LocalWindow(LocalTime.NOON, LocalTime.of(17, 0)))));
+
+        assertThat(availability.findAvailability(
+                        tenantId,
+                        resourceId,
+                        Instant.parse("2026-12-07T00:00:00Z"),
+                        Instant.parse("2026-12-08T00:00:00Z")))
+                .containsExactly(new AvailabilityService.Interval(
+                        Instant.parse("2026-12-07T12:00:00Z"),
+                        Instant.parse("2026-12-07T17:00:00Z")));
+    }
+
+    @Test
     void crossTenantMutationsAreRejectedWithoutChangingPersistedRules() {
         UUID owner = memberships.createTenant("Northwind");
         UUID outsider = memberships.createTenant("Contoso");

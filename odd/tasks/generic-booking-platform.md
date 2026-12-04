@@ -97,7 +97,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Trigger evidence: non-trivial temporal domain behavior across multiple files.
   - Checks: Maven test suite; Maven package; focused pure recurrence, half-open boundary, exception, adjacency, and DST tests; PostgreSQL Testcontainers persistence and tenant-isolation scenarios.
   - Rollback boundary: remove the availability capability package, `V3__create_availability_rules.sql`, and its focused tests without affecting catalog behavior.
-  - Evidence: implementation and verification complete; work-unit commit and parent review pending. RED: `mvnw.cmd test` failed at test compilation with 30 missing-symbol errors for `AvailabilityService`, its value types, and `AvailabilityCalculator`. GREEN: `mvnw.cmd test` passed with 13 tests, including 6 pure temporal tests and 2 PostgreSQL availability scenarios; Flyway applied V1-V3 against PostgreSQL 17.12. Package build passed.
+  - Evidence: committed as `52432d9`; parent review pending. RED: `mvnw.cmd test` failed at test compilation with 30 missing-symbol errors for `AvailabilityService`, its value types, and `AvailabilityCalculator`. GREEN: `mvnw.cmd test` passed with 13 tests, including 6 pure temporal tests and 2 PostgreSQL availability scenarios; Flyway applied V1-V3 against PostgreSQL 17.12. Package build passed.
 
 - [ ] **BKG-001 — Reserve capacity safely under concurrency**
   - Create bookings transactionally and prevent overbooking under simultaneous requests.
@@ -128,8 +128,8 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - FND-001 completed in work-unit commit `3d71749`; native review approved and acknowledged.
 - TEN-001 completed in work-unit commit `d2dc82a`; native assessment recorded as medium risk and under budget.
 - CAT-001 completed in work-unit commit `46f600b`; native review approved and acknowledged.
-- AVL-001 implementation and functional checks completed; work-unit commit and parent review pending.
-- Current task: AVL-001 closure.
+- AVL-001 implementation and functional checks committed as `52432d9`; parent review pending.
+- Current task: AVL-001 parent review.
 
 ## Verification Evidence
 
@@ -156,4 +156,4 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 
 ## Next Step
 
-Create the AVL-001 work-unit commit, record its identity, and submit the commit boundary for parent review.
+Submit AVL-001 work-unit commit `52432d9` for parent review.
