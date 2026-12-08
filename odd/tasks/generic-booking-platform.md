@@ -104,7 +104,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Add deterministic integration tests using real PostgreSQL concurrency semantics.
   - Route: delegated direct.
   - Trigger evidence: transactional behavior, persistence constraints, and concurrent integration tests.
-  - Evidence: implementation and verification complete; parent delivery is pending. RED: `mvnw.cmd -Dtest=BookingConcurrencyIntegrationTests test` failed at test compilation with 14 missing-symbol errors for the not-yet-implemented booking capability. GREEN: the focused PostgreSQL 17.12 suite passed 5 tests, including an observed database lock wait before releasing the first transaction, one SQLSTATE `23P01` domain conflict, one persisted winner, adjacent half-open bookings, availability rejection, tenant isolation, and input validation. The full 20-test suite and package build passed.
+  - Evidence: committed as `721711c`. RED: `mvnw.cmd -Dtest=BookingConcurrencyIntegrationTests test` failed at test compilation with 14 missing-symbol errors for the not-yet-implemented booking capability. GREEN: the focused PostgreSQL 17.12 suite passed 5 tests, including an observed database lock wait before releasing the first transaction, one SQLSTATE `23P01` domain conflict, one persisted winner, adjacent half-open bookings, availability rejection, tenant isolation, and input validation. The full 20-test suite, package build, and parent focused spot check passed. Ordinary assessment classified the 461-line work unit as medium risk with `slice_budget_reached`; receipt-driven development remains disabled for this clone.
 
 - [ ] **SEC-001 — Complete authentication and role authorization**
   - Integrate OAuth2/OIDC-compatible JWT resource-server authentication.
@@ -129,7 +129,8 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - TEN-001 completed in work-unit commit `d2dc82a`; native assessment recorded as medium risk and under budget.
 - CAT-001 completed in work-unit commit `46f600b`; native review approved and acknowledged.
 - AVL-001 completed in commits `52432d9` and `44452c8`; receipt-driven review was disabled for this clone after its targeted validator proved unavailable.
-- BKG-001 implementation and verification are complete; parent review and delivery are pending.
+- BKG-001 completed in work-unit commit `721711c`; remote delivery is pending.
+- Current task: SEC-001 planning after BKG-001 delivery.
 
 ## Verification Evidence
 
@@ -161,7 +162,9 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - BKG-001 concurrency proof: transaction A flushed and remained open, transaction B was observed in PostgreSQL `pg_stat_activity` waiting on a lock at the booking insert, then A committed and B surfaced SQLSTATE `23P01`; exactly one booking row persisted.
 - BKG-001 full suite: `mvnw.cmd test` completed with `BUILD SUCCESS`; 20 tests, 0 failures, 0 errors, 0 skipped.
 - BKG-001 packaging: `mvnw.cmd package` completed with `BUILD SUCCESS`, reran 20 passing tests, and produced the executable JAR.
+- BKG-001 parent spot check: the focused PostgreSQL suite passed 5 tests after the work-unit implementation.
+- BKG-001 assessment: medium risk, 461 changed lines, `slice_budget_reached`; receipt-driven development remains clone-locally disabled.
 
 ## Next Step
 
-Parent review and delivery of the verified BKG-001 work unit, then begin SEC-001 planning.
+Deliver work-unit commit `721711c`, then begin SEC-001 planning.
