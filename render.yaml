@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: reservia-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health/readiness
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: reservia-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: reservia-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: reservia-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: reservia-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: reservia-postgres
+          property: password
+      - key: OIDC_ISSUER_URI
+        sync: false
+      - key: OIDC_AUDIENCE
+        sync: false
+      - key: OIDC_JWK_SET_URI
+        sync: false
+
+databases:
+  - name: reservia-postgres
+    databaseName: reservia
+    user: reservia
+    postgresMajorVersion: "18"
+    ipAllowList: []

@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5432}/${DB_NAME:booking_platform}}
+    username: ${DB_USERNAME:booking_local}
+    password: ${DB_PASSWORD:booking_local}

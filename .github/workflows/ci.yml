@@ -26,3 +26,68 @@ jobs:
         run: |
           chmod +x mvnw
           ./mvnw --batch-mode verify
+
+      - name: Build application image
+        run: docker build --tag reservia:ci .
+
+      - name: Verify non-root image metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          image_user="$(docker inspect reservia:ci --format '{{.Config.User}}')"
+          image_username="${image_user%%:*}"
+          if [ -z "$image_username" ]; then
+            echo "::error::Image Config.User must declare a non-root user."
+            exit 1
+          fi
+          if [ "$image_username" = "0" ] || [ "$image_username" = "root" ]; then
+            echo "::error::Image Config.User resolves to root: $image_user"
+            exit 1
+          fi
+
+      - name: Smoke test image with PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker rm --force reservia-smoke-app reservia-smoke-db >/dev/null 2>&1 || true
+            docker network rm reservia-smoke >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          cleanup
+          docker network create reservia-smoke
+          docker run --detach --name reservia-smoke-db --network reservia-smoke \
+            --env POSTGRES_DB=reservia --env POSTGRES_USER=reservia \
+            --env POSTGRES_PASSWORD=smoke-only-password \
+            postgres:18.1-alpine@sha256:aa6eb304ddb6dd26df23d05db4e5cb05af8951cda3e0dc57731b771e0ef4ab29
+          for attempt in {1..30}; do
+            if docker exec reservia-smoke-db pg_isready --username reservia --dbname reservia; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              docker logs reservia-smoke-db
+              exit 1
+            fi
+            sleep 2
+          done
+          docker run --detach --name reservia-smoke-app --network reservia-smoke \
+            --publish 18080:8080 --read-only --tmpfs /tmp \
+            --env DB_HOST=reservia-smoke-db --env DB_PORT=5432 --env DB_NAME=reservia \
+            --env DB_USERNAME=reservia --env DB_PASSWORD=smoke-only-password \
+            --env OIDC_ISSUER_URI=https://issuer.smoke.invalid \
+            --env OIDC_AUDIENCE=booking-api \
+            --env OIDC_JWK_SET_URI=http://jwk.smoke.invalid/jwks reservia:ci
+          for attempt in {1..60}; do
+            if curl --fail --silent http://localhost:18080/actuator/health/readiness >/dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              docker logs reservia-smoke-app
+              exit 1
+            fi
+            sleep 2
+          done
+          curl --fail --silent http://localhost:18080/actuator/health/liveness
+          curl --fail --silent http://localhost:18080/actuator/health/readiness
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            http://localhost:18080/actuator/prometheus)" = "401"
