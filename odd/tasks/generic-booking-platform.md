@@ -119,7 +119,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Verify container image creation and deployment workflow.
   - Route: bounded direct.
   - Trigger evidence: coordinated runtime, observability, CI/CD, and documentation changes.
-  - Evidence: RED focused test failed with 4 ApplicationContext errors because the decoder attempted issuer discovery at `issuer.example.test` despite an explicit JWK Set URI. GREEN focused suite passed 4 tests against PostgreSQL 17.12 with an in-process JWK endpoint. Full suite passed 32 tests, preserving the prior 28; package and Compose validation passed. The digest-pinned multi-stage image built, declared `10001:10001`, and passed a read-only smoke run against PostgreSQL 18.1: Flyway applied V1-V4, both probes returned `UP`, anonymous metrics returned HTTP 401, ECS service fields were present, and cleanup removed all smoke resources. Render deployment was not performed.
+  - Evidence: committed as `361bc4d`. RED focused test failed with 4 ApplicationContext errors because the decoder attempted issuer discovery at `issuer.example.test` despite an explicit JWK Set URI. GREEN focused suite passed 4 tests against PostgreSQL 17.12 with an in-process JWK endpoint. Full suite passed 32 tests, preserving the prior 28; package and Compose validation passed. The digest-pinned multi-stage image built, declared `10001:10001`, and passed a read-only smoke run against PostgreSQL 18.1: Flyway applied V1-V4, both probes returned `UP`, anonymous metrics returned HTTP 401, ECS service fields were present, and cleanup removed all smoke resources. Independent verification found no blockers; root-qualified image users and local environment files received additional CI/build-context hardening. Render deployment was not performed.
 
 ## Progress
 
@@ -131,7 +131,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - AVL-001 completed in commits `52432d9` and `44452c8`; receipt-driven review was disabled for this clone after its targeted validator proved unavailable.
 - BKG-001 completed in work-unit commit `721711c`; remote delivery is pending.
 - SEC-001 completed in work-unit commit `674f070`; remote delivery is pending.
-- OPS-001 implementation and local verification completed; parent review and delivery remain pending.
+- OPS-001 completed in work-unit commit `361bc4d`; remote delivery is pending.
 
 ## Verification Evidence
 
@@ -181,7 +181,10 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - OPS-001 image: `docker build --tag reservia:ops-verification .` succeeded from digest-pinned Java 21.0.9+10 images; inspection returned `10001:10001`.
 - OPS-001 smoke: the image ran read-only against PostgreSQL 18.1, Flyway applied V1-V4, liveness and readiness returned `UP`, anonymous Prometheus returned HTTP 401, and trap-equivalent cleanup removed both containers and the network.
 - OPS-001 deployment boundary: `render.yaml` was checked against the current Render Blueprint schema, but no Render resources were created and no deployment was attempted.
+- OPS-001 independent verification: no blockers; root-qualified image-user checks and `.env`/`*.local` Docker-context exclusions were hardened and structurally verified.
+- OPS-001 parent spot check: Compose validation and whitespace checks passed after hardening.
+- OPS-001 assessment: high risk across 12 paths and 485 changed lines because CI crosses shell/process boundaries; receipt-driven development remains clone-locally disabled.
 
 ## Next Step
 
-Review OPS-001 as one operational work unit, then commit and deliver it through the parent-owned workflow.
+Deliver work-unit commit `361bc4d`, then perform the first authorized Render deployment as a separate operational action.
