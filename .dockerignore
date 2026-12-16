@@ -1,0 +1,14 @@
+.git
+.github
+.atl
+.idea
+.vscode
+.env
+target
+odd
+README.md
+docker-compose.yml
+render.yaml
+*.iml
+*.log
+*.local

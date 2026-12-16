@@ -114,12 +114,12 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Trigger evidence: security-sensitive multi-file implementation and tests.
   - Evidence: committed as `674f070`. RED: the focused 8-test suite failed with 8 errors because no configured `OAuth2TokenValidator<Jwt>` bean existed. GREEN: the focused PostgreSQL security suite passed 8 tests covering HTTP 401/403 behavior, database roles, atomic tenant bootstrap, operational access, forged claims, and audience rejection. Independent verification found and corrected a MEMBER membership-read authorization defect; the scoped validator passed 9 tests. The full 28-test suite, package build, and parent focused spot check passed. Real issuer discovery/JWK retrieval remains a documented follow-up because tests intentionally use a mocked decoder.
 
-- [ ] **OPS-001 — Productionize and document deployment**
+- [x] **OPS-001 — Productionize and document deployment**
   - Add production-safe configuration, health/readiness behavior, metrics, structured logs, and deployment documentation.
   - Verify container image creation and deployment workflow.
-  - Route: delegated direct.
+  - Route: bounded direct.
   - Trigger evidence: coordinated runtime, observability, CI/CD, and documentation changes.
-  - Evidence: pending.
+  - Evidence: committed as `361bc4d`. RED focused test failed with 4 ApplicationContext errors because the decoder attempted issuer discovery at `issuer.example.test` despite an explicit JWK Set URI. GREEN focused suite passed 4 tests against PostgreSQL 17.12 with an in-process JWK endpoint. Full suite passed 32 tests, preserving the prior 28; package and Compose validation passed. The digest-pinned multi-stage image built, declared `10001:10001`, and passed a read-only smoke run against PostgreSQL 18.1: Flyway applied V1-V4, both probes returned `UP`, anonymous metrics returned HTTP 401, ECS service fields were present, and cleanup removed all smoke resources. Independent verification found no blockers; root-qualified image users and local environment files received additional CI/build-context hardening. Render deployment was not performed.
 
 ## Progress
 
@@ -131,7 +131,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - AVL-001 completed in commits `52432d9` and `44452c8`; receipt-driven review was disabled for this clone after its targeted validator proved unavailable.
 - BKG-001 completed in work-unit commit `721711c`; remote delivery is pending.
 - SEC-001 completed in work-unit commit `674f070`; remote delivery is pending.
-- Current task: OPS-001 planning after SEC-001 delivery.
+- OPS-001 completed in work-unit commit `361bc4d`; remote delivery is pending.
 
 ## Verification Evidence
 
@@ -174,7 +174,17 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - SEC-001 parent spot check: the focused PostgreSQL security suite passed 8 tests after the correction.
 - SEC-001 assessment: high risk across 18 paths and 620 changed lines because the work touches authentication and authorization; receipt-driven development remains clone-locally disabled.
 - SEC-001 follow-up: production issuer discovery, JWK retrieval, and decoder-to-validator integration require environment-level verification against the selected identity provider.
+- OPS-001 RED: `mvnw.cmd -Dtest=OperationalEndpointsIntegrationTests test` failed with 4 errors because `SecurityConfiguration` ignored the explicit JWK Set URI and attempted external issuer metadata discovery.
+- OPS-001 focused GREEN: `mvnw.cmd -Dtest=OperationalEndpointsIntegrationTests test` passed 4 tests proving public probe composition, authenticated Prometheus access, anonymous metrics rejection, and issuer/audience validation through a controlled JWK endpoint.
+- OPS-001 full suite: `mvnw.cmd test` completed with `BUILD SUCCESS`; 32 tests, 0 failures, 0 errors, 0 skipped, preserving the previous 28 tests.
+- OPS-001 packaging and configuration: `mvnw.cmd package` succeeded and `docker compose config --quiet` exited with code 0.
+- OPS-001 image: `docker build --tag reservia:ops-verification .` succeeded from digest-pinned Java 21.0.9+10 images; inspection returned `10001:10001`.
+- OPS-001 smoke: the image ran read-only against PostgreSQL 18.1, Flyway applied V1-V4, liveness and readiness returned `UP`, anonymous Prometheus returned HTTP 401, and trap-equivalent cleanup removed both containers and the network.
+- OPS-001 deployment boundary: `render.yaml` was checked against the current Render Blueprint schema, but no Render resources were created and no deployment was attempted.
+- OPS-001 independent verification: no blockers; root-qualified image-user checks and `.env`/`*.local` Docker-context exclusions were hardened and structurally verified.
+- OPS-001 parent spot check: Compose validation and whitespace checks passed after hardening.
+- OPS-001 assessment: high risk across 12 paths and 485 changed lines because CI crosses shell/process boundaries; receipt-driven development remains clone-locally disabled.
 
 ## Next Step
 
-Deliver work-unit commit `674f070`, then begin OPS-001 planning.
+Deliver work-unit commit `361bc4d`, then perform the first authorized Render deployment as a separate operational action.

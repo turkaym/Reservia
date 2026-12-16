@@ -2,9 +2,9 @@ spring:
   application:
     name: booking-platform
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/booking_platform}
-    username: ${DB_USERNAME:booking_local}
-    password: ${DB_PASSWORD:booking_local}
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
     hibernate:
@@ -17,16 +17,32 @@ spring:
         jwt:
           issuer-uri: ${OIDC_ISSUER_URI}
           audiences: ${OIDC_AUDIENCE}
+          jwk-set-uri: ${OIDC_JWK_SET_URI:}
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${PORT:${SERVER_PORT:8080}}
 
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
   endpoint:
     health:
       probes:
         enabled: true
+      validate-group-membership: false
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
+
+logging:
+  structured:
+    format:
+      console: ecs
+    ecs:
+      service:
+        name: ${spring.application.name}
+        version: ${APP_VERSION:0.0.1-SNAPSHOT}
