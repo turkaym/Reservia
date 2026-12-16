@@ -106,13 +106,13 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Trigger evidence: transactional behavior, persistence constraints, and concurrent integration tests.
   - Evidence: committed as `721711c`. RED: `mvnw.cmd -Dtest=BookingConcurrencyIntegrationTests test` failed at test compilation with 14 missing-symbol errors for the not-yet-implemented booking capability. GREEN: the focused PostgreSQL 17.12 suite passed 5 tests, including an observed database lock wait before releasing the first transaction, one SQLSTATE `23P01` domain conflict, one persisted winner, adjacent half-open bookings, availability rejection, tenant isolation, and input validation. The full 20-test suite, package build, and parent focused spot check passed. Ordinary assessment classified the 461-line work unit as medium risk with `slice_budget_reached`; receipt-driven development remains disabled for this clone.
 
-- [ ] **SEC-001 — Complete authentication and role authorization**
+- [x] **SEC-001 — Complete authentication and role authorization**
   - Integrate OAuth2/OIDC-compatible JWT resource-server authentication.
   - Enforce tenant membership, ownership, and role policies server-side.
   - Add security-focused integration tests.
   - Route: delegated direct.
   - Trigger evidence: security-sensitive multi-file implementation and tests.
-  - Evidence: implementation complete and awaiting the parent-owned work-unit commit. RED: the focused 8-test suite failed with 8 errors because no configured `OAuth2TokenValidator<Jwt>` bean existed. GREEN: the focused PostgreSQL security suite passed 8 tests covering HTTP 401/403 behavior, database roles, atomic tenant bootstrap, operational access, forged claims, and audience rejection. Full-suite and package evidence are recorded below.
+  - Evidence: committed as `674f070`. RED: the focused 8-test suite failed with 8 errors because no configured `OAuth2TokenValidator<Jwt>` bean existed. GREEN: the focused PostgreSQL security suite passed 8 tests covering HTTP 401/403 behavior, database roles, atomic tenant bootstrap, operational access, forged claims, and audience rejection. Independent verification found and corrected a MEMBER membership-read authorization defect; the scoped validator passed 9 tests. The full 28-test suite, package build, and parent focused spot check passed. Real issuer discovery/JWK retrieval remains a documented follow-up because tests intentionally use a mocked decoder.
 
 - [ ] **OPS-001 — Productionize and document deployment**
   - Add production-safe configuration, health/readiness behavior, metrics, structured logs, and deployment documentation.
@@ -130,7 +130,8 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - CAT-001 completed in work-unit commit `46f600b`; native review approved and acknowledged.
 - AVL-001 completed in commits `52432d9` and `44452c8`; receipt-driven review was disabled for this clone after its targeted validator proved unavailable.
 - BKG-001 completed in work-unit commit `721711c`; remote delivery is pending.
-- SEC-001 implementation and local verification are complete; parent-owned review and delivery remain pending.
+- SEC-001 completed in work-unit commit `674f070`; remote delivery is pending.
+- Current task: OPS-001 planning after SEC-001 delivery.
 
 ## Verification Evidence
 
@@ -169,7 +170,11 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - SEC-001 full suite: `mvnw.cmd test` completed with `BUILD SUCCESS`; 28 tests, 0 failures, 0 errors, 0 skipped.
 - SEC-001 packaging: `mvnw.cmd package` completed with `BUILD SUCCESS`, reran 28 passing tests, and produced the executable JAR.
 - SEC-001 whitespace validation: `git diff --check` exited with code 0 and no output.
+- SEC-001 independent verification: the initial high-risk audit found MEMBER could read membership records; a RED regression reproduced the defect, ADMIN-only authorization corrected it, and scoped validation passed 9 tests.
+- SEC-001 parent spot check: the focused PostgreSQL security suite passed 8 tests after the correction.
+- SEC-001 assessment: high risk across 18 paths and 620 changed lines because the work touches authentication and authorization; receipt-driven development remains clone-locally disabled.
+- SEC-001 follow-up: production issuer discovery, JWK retrieval, and decoder-to-validator integration require environment-level verification against the selected identity provider.
 
 ## Next Step
 
-Parent reviews and commits SEC-001 as a single security work unit, then proceeds to OPS-001.
+Deliver work-unit commit `674f070`, then begin OPS-001 planning.
