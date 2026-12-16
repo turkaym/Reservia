@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 public class BookingService {
@@ -27,6 +28,7 @@ public class BookingService {
     }
 
     @Transactional
+    @PreAuthorize("@tenantAuthorization.hasRole(#tenantId, T(com.portfolio.booking.tenant.TenantRole).MEMBER)")
     public BookingResult createBooking(
             UUID tenantId,
             UUID serviceId,

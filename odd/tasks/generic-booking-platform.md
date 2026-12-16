@@ -112,7 +112,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
   - Add security-focused integration tests.
   - Route: delegated direct.
   - Trigger evidence: security-sensitive multi-file implementation and tests.
-  - Evidence: pending.
+  - Evidence: implementation complete and awaiting the parent-owned work-unit commit. RED: the focused 8-test suite failed with 8 errors because no configured `OAuth2TokenValidator<Jwt>` bean existed. GREEN: the focused PostgreSQL security suite passed 8 tests covering HTTP 401/403 behavior, database roles, atomic tenant bootstrap, operational access, forged claims, and audience rejection. Full-suite and package evidence are recorded below.
 
 - [ ] **OPS-001 — Productionize and document deployment**
   - Add production-safe configuration, health/readiness behavior, metrics, structured logs, and deployment documentation.
@@ -130,7 +130,7 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - CAT-001 completed in work-unit commit `46f600b`; native review approved and acknowledged.
 - AVL-001 completed in commits `52432d9` and `44452c8`; receipt-driven review was disabled for this clone after its targeted validator proved unavailable.
 - BKG-001 completed in work-unit commit `721711c`; remote delivery is pending.
-- Current task: SEC-001 planning after BKG-001 delivery.
+- SEC-001 implementation and local verification are complete; parent-owned review and delivery remain pending.
 
 ## Verification Evidence
 
@@ -164,7 +164,12 @@ The project demonstrates Java, Spring Boot, Spring Security, persistence, concur
 - BKG-001 packaging: `mvnw.cmd package` completed with `BUILD SUCCESS`, reran 20 passing tests, and produced the executable JAR.
 - BKG-001 parent spot check: the focused PostgreSQL suite passed 5 tests after the work-unit implementation.
 - BKG-001 assessment: medium risk, 461 changed lines, `slice_budget_reached`; receipt-driven development remains clone-locally disabled.
+- SEC-001 RED: `mvnw.cmd -Dtest=SecurityAuthorizationIntegrationTests test` failed with 8 errors because no `OAuth2TokenValidator<Jwt>` bean was configured.
+- SEC-001 focused GREEN: `mvnw.cmd -Dtest=SecurityAuthorizationIntegrationTests test` passed 8 tests against PostgreSQL 17.12 with no external identity provider.
+- SEC-001 full suite: `mvnw.cmd test` completed with `BUILD SUCCESS`; 28 tests, 0 failures, 0 errors, 0 skipped.
+- SEC-001 packaging: `mvnw.cmd package` completed with `BUILD SUCCESS`, reran 28 passing tests, and produced the executable JAR.
+- SEC-001 whitespace validation: `git diff --check` exited with code 0 and no output.
 
 ## Next Step
 
-Deliver work-unit commit `721711c`, then begin SEC-001 planning.
+Parent reviews and commits SEC-001 as a single security work unit, then proceeds to OPS-001.

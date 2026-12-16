@@ -9,6 +9,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 public class AvailabilityService {
@@ -33,6 +34,7 @@ public class AvailabilityService {
     }
 
     @Transactional
+    @PreAuthorize("@tenantAuthorization.hasRole(#tenantId, T(com.portfolio.booking.tenant.TenantRole).ADMIN)")
     public void configureSchedule(
             UUID tenantId, UUID resourceId, ZoneId zoneId, List<WeeklyWindow> windows) {
         requireOwnedResource(tenantId, resourceId);
@@ -55,6 +57,7 @@ public class AvailabilityService {
     }
 
     @Transactional
+    @PreAuthorize("@tenantAuthorization.hasRole(#tenantId, T(com.portfolio.booking.tenant.TenantRole).ADMIN)")
     public void replaceDateException(UUID tenantId, UUID resourceId, DateException exception) {
         requireOwnedResource(tenantId, resourceId);
         Objects.requireNonNull(exception, "exception");
@@ -78,6 +81,7 @@ public class AvailabilityService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("@tenantAuthorization.hasRole(#tenantId, T(com.portfolio.booking.tenant.TenantRole).MEMBER)")
     public List<Interval> findAvailability(
             UUID tenantId, UUID resourceId, Instant rangeStart, Instant rangeEnd) {
         Objects.requireNonNull(tenantId, "tenantId");
