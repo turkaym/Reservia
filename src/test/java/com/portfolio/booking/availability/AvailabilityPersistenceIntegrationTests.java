@@ -2,6 +2,9 @@ package com.portfolio.booking.availability;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static com.portfolio.booking.security.SecurityTestSupport.ADMIN;
+import static com.portfolio.booking.security.SecurityTestSupport.authenticate;
+import static com.portfolio.booking.security.SecurityTestSupport.clear;
 
 import com.portfolio.booking.availability.AvailabilityService.DateException;
 import com.portfolio.booking.availability.AvailabilityService.LocalWindow;
@@ -15,17 +18,24 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.security.oauth2.resourceserver.jwt.issuer-uri=https://issuer.example.test",
+        "spring.security.oauth2.resourceserver.jwt.audiences=booking-api"
+})
 @Testcontainers
 class AvailabilityPersistenceIntegrationTests {
 
@@ -50,6 +60,19 @@ class AvailabilityPersistenceIntegrationTests {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @MockitoBean
+    JwtDecoder jwtDecoder;
+
+    @BeforeEach
+    void authenticateAdmin() {
+        authenticate(ADMIN);
+    }
+
+    @AfterEach
+    void clearAuthentication() {
+        clear();
+    }
 
     @Test
     void scheduleAndExceptionPersistAndProduceTenantScopedIntervals() {

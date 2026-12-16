@@ -18,4 +18,14 @@ interface TenantMembershipRepository extends Repository<TenantMembership, UUID> 
     Optional<TenantMembership> findOwnedBy(
             @Param("tenantId") UUID tenantId,
             @Param("membershipId") UUID membershipId);
+
+    @Query("""
+            select membership.role
+            from TenantMembership membership
+            where membership.tenant.id = :tenantId
+              and membership.externalPrincipalId = :externalPrincipalId
+            """)
+    Optional<TenantRole> findRole(
+            @Param("tenantId") UUID tenantId,
+            @Param("externalPrincipalId") String externalPrincipalId);
 }

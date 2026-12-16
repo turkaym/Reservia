@@ -3,6 +3,9 @@ package com.portfolio.booking.booking;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static com.portfolio.booking.security.SecurityTestSupport.ADMIN;
+import static com.portfolio.booking.security.SecurityTestSupport.authenticate;
+import static com.portfolio.booking.security.SecurityTestSupport.clear;
 
 import com.portfolio.booking.availability.AvailabilityService;
 import com.portfolio.booking.availability.AvailabilityService.WeeklyWindow;
@@ -26,18 +29,24 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.security.oauth2.resourceserver.jwt.issuer-uri=https://issuer.example.test",
+        "spring.security.oauth2.resourceserver.jwt.audiences=booking-api"
+})
 @Testcontainers
 class BookingConcurrencyIntegrationTests {
 
@@ -62,11 +71,19 @@ class BookingConcurrencyIntegrationTests {
     @Autowired TransactionTemplate transactions;
     @Autowired JdbcTemplate jdbc;
 
+    @MockitoBean JwtDecoder jwtDecoder;
+
     private final ExecutorService executor = Executors.newFixedThreadPool(2);
+
+    @BeforeEach
+    void authenticateAdmin() {
+        authenticate(ADMIN);
+    }
 
     @AfterEach
     void stopExecutor() {
         executor.shutdownNow();
+        clear();
     }
 
     @Test
@@ -77,6 +94,7 @@ class BookingConcurrencyIntegrationTests {
         CountDownLatch secondStarted = new CountDownLatch(1);
 
         Future<BookingResult> first = executor.submit(() -> transactions.execute(status -> {
+            authenticate(ADMIN);
             BookingResult result = bookings.createBooking(
                     fixture.tenantId(), fixture.serviceId(), fixture.resourceId(), NINE, TEN);
             firstFlushed.countDown();
@@ -86,6 +104,7 @@ class BookingConcurrencyIntegrationTests {
         assertThat(firstFlushed.await(10, TimeUnit.SECONDS)).isTrue();
 
         Future<BookingResult> second = executor.submit(() -> transactions.execute(status -> {
+            authenticate(ADMIN);
             jdbc.queryForObject(
                     "select set_config('application_name', 'booking-contender', true)", String.class);
             secondStarted.countDown();
