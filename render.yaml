@@ -8,36 +8,20 @@ services:
     autoDeployTrigger: checksPass
     envVars:
       - key: DB_HOST
-        fromDatabase:
-          name: reservia-postgres
-          property: host
+        sync: false
       - key: DB_PORT
-        fromDatabase:
-          name: reservia-postgres
-          property: port
+        value: 5432
       - key: DB_NAME
-        fromDatabase:
-          name: reservia-postgres
-          property: database
+        sync: false
       - key: DB_USERNAME
-        fromDatabase:
-          name: reservia-postgres
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: reservia-postgres
-          property: password
+        sync: false
+      - key: DB_SSL_MODE
+        value: verify-full
       - key: OIDC_ISSUER_URI
         sync: false
       - key: OIDC_AUDIENCE
         sync: false
       - key: OIDC_JWK_SET_URI
         sync: false
-
-databases:
-  - name: reservia-postgres
-    plan: free
-    databaseName: reservia
-    user: reservia
-    postgresMajorVersion: "18"
-    ipAllowList: []
